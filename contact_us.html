@@ -549,5 +549,47 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 <script src="assets/js/central.js"></script>
 
+<!-- google tag for form -->
+<script>
+  document.getElementById('contactForm').addEventListener('submit', function (e) {
+    e.preventDefault(); // Stop page reload
+
+    const form = this;
+    const submitBtn = form.querySelector('.form_column_btnSend');
+    const originalBtnText = submitBtn.textContent;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'SENDING...';
+
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form)
+    })
+      .then((response) => response.text())
+      .then((text) => {
+        const result = text.trim();
+
+        if (result === 'Message sent') {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({
+            event: 'aessence_enquiry_success',
+            branch: form.branch.value // optional: useful if you want to track by branch
+          });
+
+          alert('Thank you! Your message has been sent.');
+          form.reset();
+        } else {
+          alert(result || 'Oops! Something went wrong, please try again.');
+        }
+      })
+      .catch(() => {
+        alert('Network error. Please try again.');
+      })
+      .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+      });
+  });
+</script>
 </body>
 </html>
